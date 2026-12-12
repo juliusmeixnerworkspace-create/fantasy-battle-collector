@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fantasy-battle-v1';
+const CACHE_NAME = 'fantasy-battle-v2';
 const urlsToCache = ['/'];
 
 self.addEventListener('install', event => {
