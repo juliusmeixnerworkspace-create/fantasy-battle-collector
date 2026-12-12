@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#667eea">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Battle Collector">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect fill='%23667eea' width='192' height='192'/><text x='96' y='120' font-size='100' font-weight='bold' text-anchor='middle' fill='white' font-family='Arial'>⚔️</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect fill='%23667eea' width='180' height='180' rx='39'/><text x='90' y='108' font-size='90' font-weight='bold' text-anchor='middle' fill='white' font-family='Arial'>⚔️</text></svg>">
+    <title>Fantasy Collectible Battle Game</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); color: #fff; min-height: 100vh; padding: 20px; }
+        #root { max-width: 1200px; margin: 0 auto; }
+        .container { background: rgba(0, 0, 0, 0.6); border-radius: 15px; padding: 30px; border: 2px solid #0f3460; }
+        h1 { text-align: center; margin-bottom: 30px; font-size: 2.5em; background: linear-gradient(135deg, #e94560 0%, #f39c12 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        h2 { margin: 20px 0 15px 0; font-size: 1.5em; }
+        h3 { margin: 20px 0 10px 0; font-size: 1.2em; color: #f39c12; }
+        .menu { display: flex; gap: 15px; justify-content: center; margin-bottom: 30px; flex-wrap: wrap; }
+        button { padding: 12px 24px; border: none; border-radius: 8px; font-size: 1em; font-weight: bold; cursor: pointer; transition: all 0.3s ease; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+        button:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4); }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+        .team-section { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .unit-card { background: rgba(15, 52, 96, 0.8); border: 2px solid #667eea; border-radius: 10px; padding: 15px; cursor: pointer; transition: all 0.3s ease; position: relative; }
+        .unit-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3); border-color: #764ba2; }
+        .unit-card.uncollected { opacity: 0.5; cursor: default; }
+        .unit-card.uncollected:hover { transform: none; box-shadow: none; }
+        .unit-icon { font-size: 3em; text-align: center; margin-bottom: 10px; }
+        .unit-name { font-weight: bold; font-size: 1.1em; margin-bottom: 5px; }
+        .unit-faction { font-size: 0.85em; opacity: 0.8; margin-bottom: 10px; }
+        .unit-stats { font-size: 0.9em; line-height: 1.6; }
+        .level-badge { position: absolute; bottom: 10px; right: 10px; background: #f39c12; color: #000; padding: 5px 10px; border-radius: 5px; font-weight: bold; font-size: 0.85em; }
+        .collection-badge { position: absolute; top: 10px; right: 10px; background: #667eea; padding: 8px 12px; border-radius: 5px; font-weight: bold; font-size: 0.9em; }
+        .rarity-badge { display: inline-block; padding: 5px 10px; border-radius: 5px; font-size: 0.85em; font-weight: bold; margin-top: 5px; }
+        .rarity-white { background: #a8a8a8; color: #000; }
+        .rarity-green { background: #4caf50; }
+        .rarity-blue { background: #2196f3; }
+        .rarity-purple { background: #9c27b0; }
+        .rarity-gold { background: #ffc107; color: #000; }
+        .message { text-align: center; padding: 15px; background: rgba(102, 126, 234, 0.2); border: 2px solid #667eea; border-radius: 8px; margin-bottom: 15px; }
+        .collection { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; }
+        .progress-bar { width: 100%; height: 25px; background: rgba(0, 0, 0, 0.3); border-radius: 5px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 0.9em; }
+        .battle-screen { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-bottom: 30px; }
+        .battle-side { display: flex; flex-direction: column; gap: 15px; }
+        .battle-title { text-align: center; font-size: 1.3em; font-weight: bold; margin-bottom: 15px; }
+        .vs-text { text-align: center; font-size: 1.5em; color: #f39c12; font-weight: bold; align-self: center; }
+        .battle-unit { background: rgba(15, 52, 96, 0.8); border: 2px solid #667eea; border-radius: 10px; padding: 20px; }
+        .hp-bar { margin-bottom: 15px; }
+        .hp-fill { height: 30px; background: linear-gradient(90deg, #11998e, #38ef7d); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-weight: bold; overflow: hidden; }
+        .hp-fill.low { background: linear-gradient(90deg, #e94560, #f39c12); }
+        .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .log-entry { padding: 8px; margin-bottom: 8px; background: rgba(102, 126, 234, 0.1); border-left: 3px solid #667eea; }
+        .starter-screen { text-align: center; }
+        .starter-units { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin: 30px 0; }
+        .starter-unit { background: rgba(15, 52, 96, 0.8); border: 3px solid #667eea; border-radius: 15px; padding: 20px; animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: scale(0.5); } to { opacity: 1; transform: scale(1); } }
+        .starter-unit:nth-child(2) { animation-delay: 0.1s; }
+        .starter-unit:nth-child(3) { animation-delay: 0.2s; }
+        .starter-unit:nth-child(4) { animation-delay: 0.3s; }
+        @media (max-width: 768px) {
+            .battle-screen { grid-template-columns: 1fr; }
+            .vs-text { order: -1; margin-bottom: 20px; }
+            .starter-units { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const PLAYER_UNITS = [
+            { id: 1, name: "Kriegsherr", faction: "Menschen", icon: "⚔️", baseStats: { hp: 15, atk: 10, def: 7, spd: 6 } },
+            { id: 2, name: "Ritter", faction: "Menschen", icon: "🛡️", baseStats: { hp: 18, atk: 8, def: 10, spd: 5 } },
+            { id: 3, name: "Bogenschütze", faction: "Menschen", icon: "🏹", baseStats: { hp: 12, atk: 11, def: 5, spd: 9 } },
+            { id: 4, name: "Paladin", faction: "Menschen", icon: "✝️", baseStats: { hp: 20, atk: 9, def: 11, spd: 5 } },
+            { id: 5, name: "Söldner", faction: "Menschen", icon: "⚒️", baseStats: { hp: 14, atk: 12, def: 6, spd: 7 } },
+            { id: 6, name: "Waldläufer", faction: "Elfen", icon: "🌲", baseStats: { hp: 11, atk: 9, def: 6, spd: 10 } },
+            { id: 7, name: "Zauberer", faction: "Elfen", icon: "✨", baseStats: { hp: 10, atk: 12, def: 4, spd: 8 } },
+            { id: 8, name: "Priester", faction: "Elfen", icon: "📿", baseStats: { hp: 14, atk: 7, def: 8, spd: 6 } },
+            { id: 9, name: "Nachtläufer", faction: "Elfen", icon: "🌙", baseStats: { hp: 13, atk: 10, def: 7, spd: 11 } },
+            { id: 10, name: "Sternenmagier", faction: "Elfen", icon: "⭐", baseStats: { hp: 11, atk: 11, def: 5, spd: 9 } },
+            { id: 11, name: "Bergmeister", faction: "Zwerge", icon: "⛏️", baseStats: { hp: 20, atk: 9, def: 11, spd: 4 } },
+            { id: 12, name: "Schmied", faction: "Zwerge", icon: "🔨", baseStats: { hp: 17, atk: 11, def: 9, spd: 5 } },
+            { id: 13, name: "Königsgard", faction: "Zwerge", icon: "👑", baseStats: { hp: 22, atk: 8, def: 12, spd: 3 } },
+            { id: 14, name: "Feuerwerker", faction: "Zwerge", icon: "🔥", baseStats: { hp: 18, atk: 13, def: 8, spd: 6 } },
+            { id: 15, name: "Steinbrecher", faction: "Zwerge", icon: "🧨", baseStats: { hp: 21, atk: 10, def: 13, spd: 4 } },
+            { id: 16, name: "Drachenreiter", faction: "Tierwesen", icon: "🐉", baseStats: { hp: 25, atk: 14, def: 8, spd: 7 } },
+            { id: 17, name: "Phoenixkämpfer", faction: "Tierwesen", icon: "🔥", baseStats: { hp: 23, atk: 13, def: 7, spd: 9 } },
+            { id: 18, name: "Griffentümer", faction: "Tierwesen", icon: "🦅", baseStats: { hp: 24, atk: 12, def: 9, spd: 10 } },
+            { id: 19, name: "Einhornj ä ger", faction: "Tierwesen", icon: "🦄", baseStats: { hp: 22, atk: 11, def: 8, spd: 11 } },
+            { id: 20, name: "Chimärenlord", faction: "Tierwesen", icon: "⚔️", baseStats: { hp: 26, atk: 15, def: 9, spd: 8 } }
+        ];
+
+        const ENEMY_UNITS = [
+            { id: 101, name: "Ork Krieger", faction: "Orks", icon: "👹", baseStats: { hp: 16, atk: 11, def: 6, spd: 5 } },
+            { id: 102, name: "Ork Anführer", faction: "Orks", icon: "👺", baseStats: { hp: 20, atk: 13, def: 8, spd: 6 } },
+            { id: 103, name: "Ork Zermalmer", faction: "Orks", icon: "💪", baseStats: { hp: 22, atk: 14, def: 7, spd: 4 } },
+            { id: 104, name: "Ork Hexer", faction: "Orks", icon: "🧙", baseStats: { hp: 14, atk: 12, def: 6, spd: 8 } },
+            { id: 105, name: "Ork Reiter", faction: "Orks", icon: "🐑", baseStats: { hp: 18, atk: 11, def: 7, spd: 7 } },
+            { id: 106, name: "Skelett Schütze", faction: "Skelette", icon: "💀", baseStats: { hp: 12, atk: 10, def: 5, spd: 8 } },
+            { id: 107, name: "Dämonisches Skelett", faction: "Skelette", icon: "☠️", baseStats: { hp: 18, atk: 12, def: 7, spd: 7 } },
+            { id: 108, name: "Knochenkönig", faction: "Skelette", icon: "👻", baseStats: { hp: 24, atk: 13, def: 9, spd: 6 } },
+            { id: 109, name: "Totenbeschörer", faction: "Skelette", icon: "🕷️", baseStats: { hp: 15, atk: 11, def: 6, spd: 10 } },
+            { id: 110, name: "Skelett Kriegsherr", faction: "Skelette", icon: "⚰️", baseStats: { hp: 20, atk: 12, def: 8, spd: 7 } },
+            { id: 111, name: "Goblin Räuber", faction: "Goblins", icon: "👹", baseStats: { hp: 11, atk: 9, def: 4, spd: 10 } },
+            { id: 112, name: "Goblin Schamane", faction: "Goblins", icon: "🧙", baseStats: { hp: 13, atk: 11, def: 5, spd: 9 } },
+            { id: 113, name: "Goblin Schleicher", faction: "Goblins", icon: "👃", baseStats: { hp: 10, atk: 10, def: 3, spd: 12 } },
+            { id: 114, name: "Goblin Boss", faction: "Goblins", icon: "🎩", baseStats: { hp: 16, atk: 12, def: 6, spd: 10 } },
+            { id: 115, name: "Goblin Alchemist", faction: "Goblins", icon: "🧪", baseStats: { hp: 12, atk: 10, def: 5, spd: 11 } },
+            { id: 116, name: "Höllenhund", faction: "Monster", icon: "🐺", baseStats: { hp: 24, atk: 14, def: 9, spd: 8 } },
+            { id: 117, name: "Abyssal Bestie", faction: "Monster", icon: "👾", baseStats: { hp: 26, atk: 15, def: 10, spd: 7 } },
+            { id: 118, name: "Schattendämon", faction: "Monster", icon: "👿", baseStats: { hp: 25, atk: 14, def: 11, spd: 9 } },
+            { id: 119, name: "Flammenhölle", faction: "Monster", icon: "🔥", baseStats: { hp: 23, atk: 15, def: 8, spd: 10 } },
+            { id: 120, name: "Weltenötter", faction: "Monster", icon: "💥", baseStats: { hp: 28, atk: 16, def: 11, spd: 8 } }
+        ];
+
+        const RARITIES = [
+            { name: 'weiß', color: 'rarity-white', multiplier: 1.0, dropChance: 0.60 },
+            { name: 'grün', color: 'rarity-green', multiplier: 1.5, dropChance: 0.25 },
+            { name: 'blau', color: 'rarity-blue', multiplier: 2.0, dropChance: 0.10 },
+            { name: 'lila', color: 'rarity-purple', multiplier: 2.5, dropChance: 0.04 },
+            { name: 'gold', color: 'rarity-gold', multiplier: 3.0, dropChance: 0.01 }
+        ];
+
+        const getRarityByChance = () => {
+            const rand = Math.random();
+            let cumulative = 0;
+            for (let r of RARITIES) {
+                cumulative += r.dropChance;
+                if (rand <= cumulative) return r;
+            }
+            return RARITIES[0];
+        };
+
+        const getRandomUnit = () => PLAYER_UNITS[Math.floor(Math.random() * PLAYER_UNITS.length)];
+        const getRandomEnemy = () => ENEMY_UNITS[Math.floor(Math.random() * ENEMY_UNITS.length)];
+
+        const createOwnedUnit = (unitDef, rarity, level = 1) => {
+            const baseStats = unitDef.baseStats;
+            return {
+                id: Math.random(),
+                unitId: unitDef.id,
+                name: unitDef.name,
+                faction: unitDef.faction,
+                icon: unitDef.icon,
+                rarity: rarity,
+                level: level,
+                exp: 0,
+                currentHp: Math.floor(baseStats.hp * rarity.multiplier * Math.pow(1.1, level - 1)),
+                maxHp: Math.floor(baseStats.hp * rarity.multiplier * Math.pow(1.1, level - 1)),
+                atk: Math.floor(baseStats.atk * rarity.multiplier * Math.pow(1.1, level - 1)),
+                def: Math.floor(baseStats.def * rarity.multiplier * Math.pow(1.1, level - 1)),
+                spd: Math.floor(baseStats.spd * rarity.multiplier * Math.pow(1.1, level - 1))
+            };
+        };
+
+        const getEnemyStats = (unitDef, level) => {
+            const baseStats = unitDef.baseStats;
+            const scaleFactor = Math.pow(1.1, level) * (1 + 0.05 * level);
+            return {
+                name: unitDef.name,
+                faction: unitDef.faction,
+                icon: unitDef.icon,
+                level: level,
+                currentHp: Math.floor(baseStats.hp * scaleFactor),
+                maxHp: Math.floor(baseStats.hp * scaleFactor),
+                atk: Math.floor(baseStats.atk * scaleFactor),
+                def: Math.floor(baseStats.def * scaleFactor),
+                spd: Math.floor(baseStats.spd * scaleFactor)
+            };
+        };
+
+        const calculateDamage = (attacker, defender) => {
+            const baseDamage = attacker.atk;
+            const defenseFactor = Math.max(0.5, 1 - (defender.def / (defender.def + 20)));
+            const variance = 0.9 + Math.random() * 0.2;
+            return Math.max(1, Math.floor(baseDamage * defenseFactor * variance));
+        };
+
+        const App = () => {
+            const [gameState, setGameState] = useState('menu');
+            const [ownedUnits, setOwnedUnits] = useState([]);
+            const [collectedUnitIds, setCollectedUnitIds] = useState(new Set());
+            const [encounteredEnemyIds, setEncounteredEnemyIds] = useState(new Set());
+            const [currentLevel, setCurrentLevel] = useState(1);
+            const [team, setTeam] = useState([]);
+            const [battleState, setBattleState] = useState(null);
+            const [battleLog, setBattleLog] = useState([]);
+            const [saveSlot, setSaveSlot] = useState(1);
+            const [playerUnitsInBattle, setPlayerUnitsInBattle] = useState(new Set());
+
+            const saveGameToSlot = (slot, units, collected, encountered, level, teamUnits) => {
+                localStorage.setItem(`gameData_slot_${slot}`, JSON.stringify({
+                    ownedUnits: units.map(u => ({...u})),
+                    collectedUnitIds: Array.from(collected),
+                    encounteredEnemyIds: Array.from(encountered),
+                    currentLevel: level,
+                    team: teamUnits.map(u => ({...u}))
+                }));
+            };
+
+            const loadGameFromSlot = (slot) => {
+                const saved = localStorage.getItem(`gameData_slot_${slot}`);
+                if (saved) {
+                    try {
+                        const data = JSON.parse(saved);
+                        setOwnedUnits(data.ownedUnits);
+                        setCollectedUnitIds(new Set(data.collectedUnitIds));
+                        setEncounteredEnemyIds(new Set(data.encounteredEnemyIds));
+                        setCurrentLevel(data.currentLevel);
+                        setTeam(data.team);
+                        setGameState('menu');
+                    } catch (e) {
+                        alert('Fehler beim Laden!');
+                    }
+                } else {
+                    alert('Kein Speicher in Slot ' + slot);
+                }
+            };
+
+            const quickSave = () => {
+                saveGameToSlot(saveSlot, ownedUnits, collectedUnitIds, encounteredEnemyIds, currentLevel, team);
+                alert(`Spiel in Slot ${saveSlot} gespeichert!`);
+            };
+
+            const startGame = () => {
+                const startingUnits = [];
+                const collectedIds = new Set();
+                const usedUnitIds = new Set();
+
+                while (startingUnits.length < 4) {
+                    const unit = getRandomUnit();
+                    if (!usedUnitIds.has(unit.id)) {
+                        const rarity = getRarityByChance();
+                        const ownedUnit = createOwnedUnit(unit, rarity);
+                        startingUnits.push(ownedUnit);
+                        collectedIds.add(unit.id);
+                        usedUnitIds.add(unit.id);
+                    }
+                }
+
+                setOwnedUnits(startingUnits);
+                setCollectedUnitIds(collectedIds);
+                setTeam(startingUnits);
+                setGameState('starter');
+                saveGameToSlot(saveSlot, startingUnits, collectedIds, new Set(), 1, startingUnits);
+            };
+
+            const startBattle = () => {
+                if (team.length === 0) {
+                    alert('Wähle Einheiten für dein Team!');
+                    return;
+                }
+
+                const enemyUnit = getRandomEnemy();
+                const enemy = getEnemyStats(enemyUnit, currentLevel);
+
+                const newEncountered = new Set(encounteredEnemyIds);
+                newEncountered.add(enemyUnit.id);
+                setEncounteredEnemyIds(newEncountered);
+
+                const unitsInBattle = new Set();
+                team.forEach(u => unitsInBattle.add(u.id));
+                setPlayerUnitsInBattle(unitsInBattle);
+
+                setBattleState({
+                    playerUnits: team.map(u => ({ ...u })),
+                    currentPlayerIndex: 0,
+                    enemy: enemy,
+                    round: 1,
+                    enemyUnitId: enemyUnit.id
+                });
+                setBattleLog(['⚔️ Kampf gestartet!']);
+                setGameState('battle');
+            };
+
+            const performAction = (action) => {
+                if (!battleState) return;
+
+                const playerUnit = battleState.playerUnits[battleState.currentPlayerIndex];
+                let newBattleState = { ...battleState };
+                let newLog = [...battleLog];
+
+                if (action === 'attack') {
+                    const damage = calculateDamage(playerUnit, newBattleState.enemy);
+                    newBattleState.enemy.currentHp -= damage;
+                    newLog.push(`${playerUnit.name} greift an! ${damage} Schaden!`);
+
+                    if (newBattleState.enemy.currentHp <= 0) {
+                        endBattle(true, newLog, newBattleState);
+                        return;
+                    }
+
+                    const enemyDamage = calculateDamage(newBattleState.enemy, playerUnit);
+                    newBattleState.playerUnits[newBattleState.currentPlayerIndex].currentHp -= enemyDamage;
+                    newLog.push(`${newBattleState.enemy.name} greift an! ${enemyDamage} Schaden!`);
+
+                    if (newBattleState.playerUnits[newBattleState.currentPlayerIndex].currentHp <= 0) {
+                        newLog.push(`${playerUnit.name} ist besiegt!`);
+                        newBattleState.currentPlayerIndex++;
+
+                        if (newBattleState.currentPlayerIndex >= newBattleState.playerUnits.length) {
+                            endBattle(false, newLog, newBattleState);
+                            return;
+                        } else {
+                            newLog.push(`${newBattleState.playerUnits[newBattleState.currentPlayerIndex].name} kommt rein!`);
+                        }
+                    }
+                }
+
+                setBattleState(newBattleState);
+                setBattleLog(newLog);
+            };
+
+            const endBattle = (playerWon, log, bState) => {
+                if (playerWon) {
+                    log.push('🎉 Du hast gewonnen!');
+
+                    let updatedUnits = ownedUnits.map(u => {
+                        const foughtInBattle = playerUnitsInBattle.has(u.id);
+                        if (foughtInBattle) {
+                            return { ...u, exp: (u.exp || 0) + 100 };
+                        }
+                        return u;
+                    });
+
+                    updatedUnits = updatedUnits.map(u => {
+                        if (u.exp >= 100) {
+                            const levelGain = Math.floor(u.exp / 100);
+                            const newLevel = u.level + levelGain;
+                            const newExp = u.exp % 100;
+                            const baseUnit = PLAYER_UNITS.find(unit => unit.id === u.unitId);
+                            const scaleFactor = Math.pow(1.1, newLevel - 1);
+
+                            return {
+                                ...u,
+                                level: newLevel,
+                                exp: newExp,
+                                maxHp: Math.floor(baseUnit.baseStats.hp * u.rarity.multiplier * scaleFactor),
+                                currentHp: Math.floor(baseUnit.baseStats.hp * u.rarity.multiplier * scaleFactor),
+                                atk: Math.floor(baseUnit.baseStats.atk * u.rarity.multiplier * scaleFactor),
+                                def: Math.floor(baseUnit.baseStats.def * u.rarity.multiplier * scaleFactor),
+                                spd: Math.floor(baseUnit.baseStats.spd * u.rarity.multiplier * scaleFactor)
+                            };
+                        }
+                        return u;
+                    });
+
+                    const newUnit = getRandomUnit();
+                    const rarity = getRarityByChance();
+                    const droppedUnit = createOwnedUnit(newUnit, rarity);
+
+                    const newCollected = new Set(collectedUnitIds);
+                    let isDuplicate = newCollected.has(newUnit.id);
+                    newCollected.add(newUnit.id);
+
+                    if (!isDuplicate) {
+                        updatedUnits.push(droppedUnit);
+                        log.push(`📦 Neue Einheit: ${newUnit.name} (${rarity.name})!`);
+                    } else {
+                        log.push(`🔄 ${newUnit.name} (${rarity.name}) - Du hast diese schon! Verworfen.`);
+                    }
+
+                    setOwnedUnits(updatedUnits);
+                    setCollectedUnitIds(newCollected);
+                    setTeam(updatedUnits.filter(u => bState.playerUnits.find(bu => bu.id === u.id)));
+
+                    const nextLevel = Math.min(currentLevel + 1, 15);
+                    setCurrentLevel(nextLevel);
+
+                    saveGameToSlot(saveSlot, updatedUnits, newCollected, encounteredEnemyIds, nextLevel, updatedUnits.filter(u => bState.playerUnits.find(bu => bu.id === u.id)));
+                } else {
+                    log.push('❌ Du hast verloren!');
+                }
+
+                setBattleLog(log);
+                setBattleState(null);
+                setGameState('battle-end');
+            };
+
+            const StarterScreen = () => (
+                <div className="container starter-screen">
+                    <h1>🎁 Deine Starter Einheiten!</h1>
+                    <div className="message" style={{ marginBottom: '30px' }}>
+                        Gratulation! Du hast 4 zufällige Einheiten erhalten!
+                    </div>
+                    <div className="starter-units">
+                        {team.map(unit => (
+                            <div key={unit.id} className="starter-unit">
+                                <div style={{ fontSize: '3em' }}>{unit.icon}</div>
+                                <div className="unit-name">{unit.name}</div>
+                                <div className="unit-faction">{unit.faction}</div>
+                                <div className={`rarity-badge ${unit.rarity.color}`} style={{ marginTop: '10px' }}>
+                                    {unit.rarity.name.toUpperCase()}
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                    <div className="menu" style={{ marginTop: '30px' }}>
+                        <button className="btn-success" onClick={() => setGameState('menu')}>Spielen!</button>
+                    </div>
+                </div>
+            );
+
+            const BattleScreen = () => (
+                <div className="container">
+                    <h1>⚔️ Kampf - Level {currentLevel}/15</h1>
+
+                    {battleState ? (
+                        <>
+                            <div className="message">{battleLog[battleLog.length - 1]}</div>
+
+                            <div className="battle-screen">
+                                <div className="battle-side">
+                                    <div className="battle-title">Dein Team</div>
+                                    <div className="battle-unit">
+                                        <div className="unit-icon" style={{ fontSize: '2.5em' }}>
+                                            {battleState.playerUnits[battleState.currentPlayerIndex].icon}
+                                        </div>
+                                        <div className="unit-name">
+                                            {battleState.playerUnits[battleState.currentPlayerIndex].name}
+                                        </div>
+                                        <div className="hp-bar">
+                                            <div className={`hp-fill ${battleState.playerUnits[battleState.currentPlayerIndex].currentHp / battleState.playerUnits[battleState.currentPlayerIndex].maxHp < 0.3 ? 'low' : ''}`}
+                                                style={{
+                                                    width: `${Math.max(0, (battleState.playerUnits[battleState.currentPlayerIndex].currentHp / battleState.playerUnits[battleState.currentPlayerIndex].maxHp) * 100)}%`
+                                                }}>
+                                                {battleState.playerUnits[battleState.currentPlayerIndex].currentHp}/{battleState.playerUnits[battleState.currentPlayerIndex].maxHp}
+                                            </div>
+                                        </div>
+                                        <div style={{ fontSize: '0.9em' }}>
+                                            ⚔️ {battleState.playerUnits[battleState.currentPlayerIndex].atk} | 🛡️ {battleState.playerUnits[battleState.currentPlayerIndex].def}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="vs-text">VS</div>
+
+                                <div className="battle-side">
+                                    <div className="battle-title">Gegner</div>
+                                    <div className="battle-unit">
+                                        <div className="unit-icon" style={{ fontSize: '2.5em' }}>
+                                            {battleState.enemy.icon}
+                                        </div>
+                                        <div className="unit-name">{battleState.enemy.name}</div>
+                                        <div className="hp-bar">
+                                            <div className={`hp-fill ${battleState.enemy.currentHp / battleState.enemy.maxHp < 0.3 ? 'low' : ''}`}
+                                                style={{
+                                                    width: `${Math.max(0, (battleState.enemy.currentHp / battleState.enemy.maxHp) * 100)}%`
+                                                }}>
+                                                {battleState.enemy.currentHp}/{battleState.enemy.maxHp}
+                                            </div>
+                                        </div>
+                                        <div style={{ fontSize: '0.9em' }}>
+                                            ⚔️ {battleState.enemy.atk} | 🛡️ {battleState.enemy.def}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="actions">
+                                <button className="btn-success" onClick={() => performAction('attack')}>Angriff</button>
+                                {battleState.currentPlayerIndex < battleState.playerUnits.length - 1 && (
+                                    <button onClick={() => {
+                                        const newState = { ...battleState };
+                                        newState.currentPlayerIndex++;
+                                        setBattleState(newState);
+                                        setBattleLog([...battleLog, `${battleState.playerUnits[newState.currentPlayerIndex].name} kommt rein!`]);
+                                    }}>Wechsel</button>
+                                )}
+                            </div>
+                        </>
+                    ) : (
+                        <div>
+                            {battleLog.map((log, i) => (
+                                <div key={i} className="log-entry">{log}</div>
+                            ))}
+                        </div>
+                    )}
+
+                    <div className="menu" style={{ marginTop: '30px' }}>
+                        <button onClick={() => setGameState('menu')}>Zurück</button>
+                    </div>
+                </div>
+            );
+
+            const TeamManager = () => (
+                <div className="container">
+                    <h1>👥 Team Management</h1>
+                    <div className="message">Level {currentLevel}/15</div>
+
+                    <h2>Dein Team (max 4)</h2>
+                    <div className="team-section">
+                        {Array(4).fill().map((_, i) => (
+                            <div key={i} className="unit-card">
+                                {team[i] ? (
+                                    <>
+                                        <div className="level-badge">Lvl {team[i].level}</div>
+                                        <div className="unit-icon">{team[i].icon}</div>
+                                        <div className="unit-name">{team[i].name}</div>
+                                        <div className="unit-faction">{team[i].faction}</div>
+                                        <div className={`rarity-badge ${team[i].rarity.color}`}>{team[i].rarity.name}</div>
+                                        <div className="unit-stats" style={{ marginTop: '8px', fontSize: '0.85em' }}>
+                                            <div>❤️ {team[i].maxHp}</div>
+                                            <div>⚔️ {team[i].atk}</div>
+                                            <div>🛡️ {team[i].def}</div>
+                                            <div>⚡ {team[i].spd}</div>
+                                        </div>
+                                        <button style={{ marginTop: '10px' }} onClick={() => setTeam(team.filter((_, idx) => idx !== i))}>Entfernen</button>
+                                    </>
+                                ) : (
+                                    <div style={{ opacity: 0.5 }}>Leerer Slot</div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+
+                    <h2 style={{ marginTop: '30px' }}>Verfügbare Einheiten ({ownedUnits.length})</h2>
+                    <div className="collection">
+                        {ownedUnits.map(unit => (
+                            <div key={unit.id} className={`unit-card ${unit.rarity.color}`} onClick={() => {
+                                if (team.length < 4 && !team.find(t => t.id === unit.id)) {
+                                    setTeam([...team, unit]);
+                                }
+                            }} style={{ cursor: team.length < 4 && !team.find(t => t.id === unit.id) ? 'pointer' : 'default' }}>
+                                <div className="level-badge">Lvl {unit.level}</div>
+                                <div className="unit-icon">{unit.icon}</div>
+                                <div className="unit-name">{unit.name}</div>
+                                <div className="unit-faction">{unit.faction}</div>
+                                <div className={`rarity-badge ${unit.rarity.color}`}>{unit.rarity.name}</div>
+                                <div className="unit-stats" style={{ marginTop: '8px', fontSize: '0.85em' }}>
+                                    <div>❤️ {unit.maxHp}</div>
+                                    <div>⚔️ {unit.atk}</div>
+                                    <div>🛡️ {unit.def}</div>
+                                    <div>⚡ {unit.spd}</div>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+
+                    <div className="menu" style={{ marginTop: '30px' }}>
+                        <button onClick={() => setGameState('menu')}>Zurück</button>
+                    </div>
+                </div>
+            );
+
+            if (gameState === 'menu') {
+                return (
+                    <div className="container">
+                        <h1>⚔️ Fantasy Battle Collector</h1>
+                        <div className="message" style={{ marginBottom: '30px' }}>
+                            Level {currentLevel}/15 | Sammlung: {collectedUnitIds.size}/{PLAYER_UNITS.length} | Slot: {saveSlot}
+                        </div>
+                        <div className="menu">
+                            {ownedUnits.length === 0 ? (
+                                <button className="btn-success" onClick={startGame}>🎮 Neue Partie starten</button>
+                            ) : (
+                                <>
+                                    <button className="btn-success" onClick={startBattle}>⚔️ Kämpfen</button>
+                                    <button onClick={() => setGameState('team')}>👥 Team</button>
+                                    <button onClick={quickSave}>💾 Speichern</button>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                );
+            }
+
+            if (gameState === 'starter') return <StarterScreen />;
+            if (gameState === 'team') return <TeamManager />;
+            if (gameState === 'battle' || gameState === 'battle-end') return <BattleScreen />;
+
+            return <div>Laden...</div>;
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+
+        // Service Worker registrieren
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./service-worker.js')
+                .then(reg => {
+                    console.log('✓ Service Worker registriert');
+                    if (/iPad|iPhone|iPod/.test(navigator.userAgent)) {
+                        console.log('✓ iOS erkannt - PWA sollte installierbar sein');
+                    }
+                })
+                .catch(err => console.log('Service Worker Fehler:', err));
+        }
+    </script>
+</body>
+</html>
