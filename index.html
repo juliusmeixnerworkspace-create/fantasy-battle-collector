@@ -56,6 +56,12 @@
         .hp-fill.low { background: linear-gradient(90deg, #e94560, #f39c12); }
         .actions { display: grid; grid-template-columns: 1fr; gap: 10px; }
         .log-entry { padding: 8px; margin-bottom: 8px; background: rgba(102, 126, 234, 0.1); border-left: 3px solid #667eea; font-size: 0.9em; }
+        .game-message-celebration { animation: celebrate 0.6s ease-out; }
+        @keyframes celebrate {
+            0% { transform: scale(0.5) translateY(20px); opacity: 0; }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
         @media (max-width: 768px) {
             .battle-screen { grid-template-columns: 1fr; }
             .vs-text { order: -1; margin-bottom: 20px; }
@@ -155,11 +161,16 @@
             };
 
             const startGame = () => {
-                const whiteUnits = PLAYER_UNITS.filter(u => u.rarity === 'white');
+                const usedIds = new Set();
                 const starterUnits = [];
                 for (let i = 0; i < 4; i++) {
-                    const unit = whiteUnits[i % whiteUnits.length];
-                    starterUnits.push({ unitId: unit.id, level: 1, exp: 0, rarity: 'white' });
+                    let randomId;
+                    do {
+                        randomId = Math.floor(Math.random() * 20) + 1;
+                    } while (usedIds.has(randomId));
+                    usedIds.add(randomId);
+                    const unit = PLAYER_UNITS[randomId - 1];
+                    starterUnits.push({ unitId: unit.id, level: 1, exp: 0, rarity: unit.rarity });
                 }
                 setOwnedUnits(starterUnits);
                 setTeam(starterUnits);
@@ -270,7 +281,7 @@
                 if (playerWon) {
                     const lootUnit = PLAYER_UNITS[Math.floor(Math.random() * 20)];
                     const newUnit = { unitId: lootUnit.id, level: 1, exp: 0, rarity: lootUnit.rarity };
-                    setGameMessage(`🎁 ${lootUnit.name} [${lootUnit.rarity}]!`);
+                    setGameMessage(`🎉 ${lootUnit.name} gewonnen! [${lootUnit.rarity}]`);
 
                     const unitsInBattle = new Set(finalTeam.map(u => u.unitId));
                     const updatedUnits = ownedUnits.map(u => {
@@ -449,7 +460,7 @@
                         <div className="message" style={{ marginBottom: '30px' }}>
                             Level {currentLevel}/15 | Sammlung: {collectedUnitIds.size}/{PLAYER_UNITS.length}
                         </div>
-                        {gameMessage && <div className="message">{gameMessage}</div>}
+                        {gameMessage && <div className={`message ${gameMessage.includes('gewonnen') ? 'game-message-celebration' : ''}`}>{gameMessage}</div>}
                         <div className="menu">
                             {ownedUnits.length === 0 ? (
                                 <button className="btn-success" onClick={startGame}>🎮 Neue Partie starten</button>
