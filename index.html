@@ -68,30 +68,41 @@
         const { useState, useEffect } = React;
 
         const PLAYER_UNITS = [
-            { id: 1, name: "Kriegsherr", faction: "Menschen", icon: "⚔️", baseStats: { hp: 15, atk: 10, def: 7, spd: 6 } },
-            { id: 2, name: "Ritter", faction: "Menschen", icon: "🛡️", baseStats: { hp: 18, atk: 8, def: 10, spd: 5 } },
-            { id: 3, name: "Bogenschütze", faction: "Menschen", icon: "🏹", baseStats: { hp: 12, atk: 11, def: 5, spd: 9 } },
-            { id: 4, name: "Paladin", faction: "Menschen", icon: "✝️", baseStats: { hp: 20, atk: 9, def: 11, spd: 5 } },
-            { id: 5, name: "Söldner", faction: "Menschen", icon: "⚒️", baseStats: { hp: 14, atk: 12, def: 6, spd: 7 } },
-            { id: 6, name: "Waldläufer", faction: "Elfen", icon: "🌲", baseStats: { hp: 11, atk: 9, def: 6, spd: 10 } },
-            { id: 7, name: "Zauberer", faction: "Elfen", icon: "✨", baseStats: { hp: 10, atk: 12, def: 4, spd: 8 } },
-            { id: 8, name: "Priester", faction: "Elfen", icon: "📿", baseStats: { hp: 14, atk: 7, def: 8, spd: 6 } },
-            { id: 9, name: "Nachtläufer", faction: "Elfen", icon: "🌙", baseStats: { hp: 13, atk: 10, def: 7, spd: 11 } },
-            { id: 10, name: "Sternenmagier", faction: "Elfen", icon: "⭐", baseStats: { hp: 11, atk: 11, def: 5, spd: 9 } },
-            { id: 11, name: "Bergmeister", faction: "Zwerge", icon: "⛏️", baseStats: { hp: 20, atk: 9, def: 11, spd: 4 } },
-            { id: 12, name: "Schmied", faction: "Zwerge", icon: "🔨", baseStats: { hp: 17, atk: 11, def: 9, spd: 5 } },
-            { id: 13, name: "Königsgard", faction: "Zwerge", icon: "👑", baseStats: { hp: 22, atk: 8, def: 12, spd: 3 } },
-            { id: 14, name: "Feuerwerker", faction: "Zwerge", icon: "🔥", baseStats: { hp: 18, atk: 13, def: 8, spd: 6 } },
-            { id: 15, name: "Steinbrecher", faction: "Zwerge", icon: "🧨", baseStats: { hp: 21, atk: 10, def: 13, spd: 4 } },
-            { id: 16, name: "Drachenreiter", faction: "Tierwesen", icon: "🐉", baseStats: { hp: 25, atk: 14, def: 8, spd: 7 } },
-            { id: 17, name: "Phoenixkämpfer", faction: "Tierwesen", icon: "🔥", baseStats: { hp: 23, atk: 13, def: 7, spd: 9 } },
-            { id: 18, name: "Griffentümer", faction: "Tierwesen", icon: "🦅", baseStats: { hp: 24, atk: 12, def: 9, spd: 10 } },
-            { id: 19, name: "Einhornj ä ger", faction: "Tierwesen", icon: "🦄", baseStats: { hp: 22, atk: 11, def: 8, spd: 11 } },
-            { id: 20, name: "Chimärenlord", faction: "Tierwesen", icon: "⚔️", baseStats: { hp: 26, atk: 15, def: 9, spd: 8 } }
+            { id: 1, name: "Kriegsherr", faction: "Menschen", icon: "⚔️", focus: "ATK", baseStats: { hp: 15, atk: 10, def: 7, spd: 6 } },
+            { id: 2, name: "Ritter", faction: "Menschen", icon: "🛡️", focus: "DEF", baseStats: { hp: 18, atk: 8, def: 10, spd: 5 } },
+            { id: 3, name: "Bogenschütze", faction: "Menschen", icon: "🏹", focus: "SPD", baseStats: { hp: 12, atk: 11, def: 5, spd: 9 } },
+            { id: 4, name: "Paladin", faction: "Menschen", icon: "✝️", focus: "DEF", baseStats: { hp: 20, atk: 9, def: 11, spd: 5 } },
+            { id: 5, name: "Söldner", faction: "Menschen", icon: "⚒️", focus: "ATK", baseStats: { hp: 14, atk: 12, def: 6, spd: 7 } },
+            { id: 6, name: "Waldläufer", faction: "Elfen", icon: "🌲", focus: "SPD", baseStats: { hp: 11, atk: 9, def: 6, spd: 10 } },
+            { id: 7, name: "Zauberer", faction: "Elfen", icon: "✨", focus: "ATK", baseStats: { hp: 10, atk: 12, def: 4, spd: 8 } },
+            { id: 8, name: "Priester", faction: "Elfen", icon: "📿", focus: "DEF", baseStats: { hp: 14, atk: 7, def: 8, spd: 6 } },
+            { id: 9, name: "Nachtläufer", faction: "Elfen", icon: "🌙", focus: "SPD", baseStats: { hp: 13, atk: 10, def: 7, spd: 11 } },
+            { id: 10, name: "Sternenmagier", faction: "Elfen", icon: "⭐", focus: "ATK", baseStats: { hp: 11, atk: 11, def: 5, spd: 9 } },
+            { id: 11, name: "Bergmeister", faction: "Zwerge", icon: "⛏️", focus: "DEF", baseStats: { hp: 20, atk: 9, def: 11, spd: 4 } },
+            { id: 12, name: "Schmied", faction: "Zwerge", icon: "🔨", focus: "ATK", baseStats: { hp: 17, atk: 11, def: 9, spd: 5 } },
+            { id: 13, name: "Königsgard", faction: "Zwerge", icon: "👑", focus: "DEF", baseStats: { hp: 22, atk: 8, def: 12, spd: 3 } },
+            { id: 14, name: "Feuerwerker", faction: "Zwerge", icon: "🔥", focus: "ATK", baseStats: { hp: 18, atk: 13, def: 8, spd: 6 } },
+            { id: 15, name: "Steinbrecher", faction: "Zwerge", icon: "🧨", focus: "DEF", baseStats: { hp: 21, atk: 10, def: 13, spd: 4 } },
+            { id: 16, name: "Drachenreiter", faction: "Tierwesen", icon: "🐉", focus: "ATK", baseStats: { hp: 25, atk: 14, def: 8, spd: 7 } },
+            { id: 17, name: "Phoenixkämpfer", faction: "Tierwesen", icon: "🔥", focus: "ATK", baseStats: { hp: 23, atk: 13, def: 7, spd: 9 } },
+            { id: 18, name: "Griffentümer", faction: "Tierwesen", icon: "🦅", focus: "SPD", baseStats: { hp: 24, atk: 12, def: 9, spd: 10 } },
+            { id: 19, name: "Einhornj ä ger", faction: "Tierwesen", icon: "🦄", focus: "SPD", baseStats: { hp: 22, atk: 11, def: 8, spd: 11 } },
+            { id: 20, name: "Chimärenlord", faction: "Tierwesen", icon: "⚔️", focus: "ATK", baseStats: { hp: 26, atk: 15, def: 9, spd: 8 } }
         ];
 
         const RARITY_MULTIPLIERS = { white: 1.0, green: 1.3, blue: 1.6, purple: 2.0, gold: 3.0 };
+        const LEVEL_CAPS = { white: 20, green: 30, blue: 40, purple: 50, gold: 60 };
         const DROP_RATES = { white: 0.60, green: 0.25, blue: 0.10, purple: 0.04, gold: 0.01 };
+
+        const getStatBonus = (focus, stat) => {
+            if (focus === 'ATK' && stat === 'atk') return 1.4;
+            if (focus === 'DEF' && stat === 'def') return 1.4;
+            if (focus === 'SPD' && stat === 'spd') return 1.4;
+            if (focus === 'ATK' && stat === 'def') return 0.8;
+            if (focus === 'DEF' && stat === 'atk') return 0.8;
+            if (focus === 'SPD' && stat === 'spd') return 1.4;
+            return 1.0;
+        };
 
         function App() {
             const [gameState, setGameState] = useState('menu');
@@ -167,16 +178,18 @@
 
                 const enemyLevel = currentLevel;
                 const enemyBaseHP = 10 + enemyLevel * 3;
-                const enemyMaxHp = enemyBaseHP * (1.1 ** enemyLevel) * (1 + 0.05 * enemyLevel);
+                const enemyMaxHp = enemyBaseHP * (1.15 ** enemyLevel) * (1 + 0.1 * enemyLevel);
 
                 const playerTeam = team.filter(u => u).map(unit => {
                     const baseUnit = PLAYER_UNITS[unit.unitId - 1];
-                    const hpMultiplier = RARITY_MULTIPLIERS[unit.rarity] || 1.0;
+                    const rarity = unit.rarity || 'white';
+                    const rarityMult = RARITY_MULTIPLIERS[rarity];
                     const levelBoost = 1.1 ** unit.level;
+                    const hpBonus = getStatBonus(baseUnit.focus, 'hp');
                     return {
                         ...unit,
-                        maxHp: baseUnit.baseStats.hp * hpMultiplier * levelBoost,
-                        hp: baseUnit.baseStats.hp * hpMultiplier * levelBoost
+                        maxHp: baseUnit.baseStats.hp * rarityMult * levelBoost * hpBonus,
+                        hp: baseUnit.baseStats.hp * rarityMult * levelBoost * hpBonus
                     };
                 });
 
@@ -199,7 +212,8 @@
                 const unit = PLAYER_UNITS[attacker.unitId - 1];
                 const rarity = attacker.rarity || 'white';
                 const atkMultiplier = RARITY_MULTIPLIERS[rarity] || 1.0;
-                const baseDamage = unit.baseStats.atk * atkMultiplier * (1.1 ** attacker.level);
+                const atkBonus = getStatBonus(unit.focus, 'atk');
+                const baseDamage = unit.baseStats.atk * atkMultiplier * (1.1 ** attacker.level) * atkBonus;
                 const variance = 0.8 + Math.random() * 0.4;
                 const damage = Math.max(1, baseDamage * variance);
 
@@ -225,9 +239,10 @@
                 const rarity = defender.rarity || 'white';
                 const defMultiplier = RARITY_MULTIPLIERS[rarity] || 1.0;
 
-                const baseDamage = 5 + battleState.enemyLevel * 1.5;
+                const baseDamage = (5 + battleState.enemyLevel * 2) * (1.1 ** battleState.enemyLevel);
                 const variance = 0.8 + Math.random() * 0.4;
-                const defValue = unit.baseStats.def * defMultiplier;
+                const defBonus = getStatBonus(unit.focus, 'def');
+                const defValue = unit.baseStats.def * defMultiplier * defBonus;
                 const damage = Math.max(1, baseDamage * variance - defValue);
 
                 const newHp = Math.max(0, defender.hp - damage);
@@ -270,8 +285,13 @@
                     setGameMessage(`🎁 ${lootUnit.name} [${rarity}]!`);
 
                     const unitsInBattle = new Set(finalTeam.map(u => u.unitId));
-                    const updatedUnits = ownedUnits.map(u =>
-                        unitsInBattle.has(u.unitId) ? { ...u, exp: u.exp + 50, level: Math.min(15, Math.floor(u.exp / 100) + 1) } : u
+                    const updatedUnits = ownedUnits.map(u => {
+                        if (unitsInBattle.has(u.unitId)) {
+                            const newExp = u.exp + 50;
+                            const newLevel = Math.min(LEVEL_CAPS[u.rarity] || 20, Math.floor(newExp / 100) + 1);
+                            return { ...u, exp: newExp, level: newLevel };
+                        }
+                        return u;
                     );
                     setOwnedUnits([...updatedUnits, newUnit]);
                     setCollectedUnitIds(new Set([...collectedUnitIds, lootUnit.id]));
